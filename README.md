@@ -4,7 +4,6 @@
 
 ![Status](https://img.shields.io/badge/status-Active%20Development-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/platform-ARM%20Cortex--A53-orange.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
 
 A bare-metal Game Boy Advance emulator operating system for TCL L5 (5033TP) smartphones
 
