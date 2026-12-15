@@ -7,6 +7,16 @@
 #define REG_MSDC_STA            ((volatile uint32_t*)(MT6739_MSDC0_BASE + 0x000C)) // Status do Controlador
 #define REG_MSDC_DAT            ((volatile uint32_t*)(MT6739_MSDC0_BASE + 0x0030)) // Porta de Dados (FIFO)
 
+// Número máximo de leituras do status antes de desistir (evita travar o OS num hardware que não responde)
+#define EMMC_ESPERA_MAX  1000000u
+
+static int emmc_aguardar(uint32_t mascara_bit) {
+    for (uint32_t i = 0; i < EMMC_ESPERA_MAX; i++) {
+        if (*REG_MSDC_STA & mascara_bit) return 1;
+    }
+    return 0;
+}
+
 void armazenamento_init(void) {
     // Em sistemas bare-metal, aqui redefinimos o barramento do eMMC 
     // para o modo de alta velocidade (geralmente 4-bit ou 8-bit de largura de banda)
@@ -26,7 +36,7 @@ int emmc_ler_blocos(uint32_t setor_inicial, uint32_t quantidade, uint8_t* buffer
         // (Em produção, você monitoraria os bits de pronto do REG_MSDC_STA)
         for (int i = 0; i < (TAMANHO_BLOCO_EMMC / 4); i++) {
             // Espera o FIFO de dados ter conteúdo e lê
-            while(!(*REG_MSDC_STA & (1 << 4))); 
+            if (!emmc_aguardar(1u << 4)) return 0;
             *ptr_32 = *REG_MSDC_DAT;
             ptr_32++;
         }
@@ -45,7 +55,7 @@ int emmc_escrever_blocos(uint32_t setor_inicial, uint32_t quantidade, const uint
         // Despeja os 512 bytes do bloco no registrador de dados do eMMC
         for (int i = 0; i < (TAMANHO_BLOCO_EMMC / 4); i++) {
             // Espera o FIFO de escrita liberar espaço
-            while(!(*REG_MSDC_STA & (1 << 5))); 
+            if (!emmc_aguardar(1u << 5)) return 0;
             *REG_MSDC_DAT = *ptr_32;
             ptr_32++;
         }
@@ -55,17 +65,12 @@ int emmc_escrever_blocos(uint32_t setor_inicial, uint32_t quantidade, const uint
 
 // --- LOGICA DO SISTEMA DE SAVE ---
 
-void save_carregar_do_disco(uint8_t* sram_emulada, uint32_t setor_save) {
-    // O chip de SRAM clássico do GBA tem 32KB. 
-    // 32KB / 512 bytes por bloco = 64 blocos no eMMC.
-    uint32_t blocos_para_ler = 256;
-
-    
-    emmc_ler_blocos(setor_save, blocos_para_ler, sram_emulada);
+int save_carregar_do_disco(uint8_t* sram_emulada, uint32_t setor_save) {
+    // A SRAM do GBA tem 32 KB = 64 blocos de 512 bytes. (O valor anterior, 256 blocos,
+    // gravava 128 KB num buffer de 32 KB e corrompia a memória logo após a SRAM.)
+    return emmc_ler_blocos(setor_save, BLOCOS_SAVE, sram_emulada);
 }
 
-void save_sincronizar_para_disco(const uint8_t* sram_emulada, uint32_t setor_save) {
-    uint32_t blocos_para_escrever = 256; 
-    
-    emmc_escrever_blocos(setor_save, blocos_para_escrever, sram_emulada);
+int save_sincronizar_para_disco(const uint8_t* sram_emulada, uint32_t setor_save) {
+    return emmc_escrever_blocos(setor_save, BLOCOS_SAVE, sram_emulada);
 }

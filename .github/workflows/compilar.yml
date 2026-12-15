@@ -14,18 +14,31 @@ jobs:
       - name: Baixar código fonte
         uses: actions/checkout@v4
 
-      - name: Instalar ferramentas ARM Bare-Metal
+      - name: Instalar ferramentas ARM Bare-Metal e QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential make gcc-arm-none-eabi binutils-arm-none-eabi
+          sudo apt-get install -y build-essential make gcc-arm-none-eabi binutils-arm-none-eabi qemu-system-arm
 
       - name: Limpar build antigo
-        run: |
-          make clean || true
-          rm -f *.o *.elf *.bin
+        run: make clean
 
-      - name: Compilar o Sistema Operacional
+      - name: Compilar o Sistema Operacional (padrão)
         run: make
+
+      - name: Compilar com os drivers do TCL L5 (não verificados)
+        run: |
+          make clean
+          make DRIVERS_TCL=1
+          make clean
+
+      - name: Compilar de novo (padrão) para guardar o binário
+        run: make
+
+      - name: Testes do emulador no PC (CPU, periféricos, vídeo, PSG, BIOS, sistema)
+        run: make test
+
+      - name: Conferir o resultado de referência contra o QEMU
+        run: make test-qemu
 
       - name: Guardar binário gerado
         if: success()

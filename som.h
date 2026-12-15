@@ -10,8 +10,12 @@
 // Inicializa o subsistema de áudio do MediaTek MT6739 (Clocks, DMA e Codec)
 void som_init(void);
 
-// Adiciona uma amostra de som gerada pelo jogo de GBA ao buffer
+// Adiciona uma amostra de som gerada pelo jogo de GBA ao buffer (8 bits sem sinal por canal)
 void som_adicionar_amostra(uint8_t canal_esquerdo, uint8_t canal_direito);
+
+// Recebe uma amostra estéreo de 16 bits COM sinal (saída do sintetizador) e a converte
+// para o formato do buffer de hardware
+void som_escrever_amostra_estereo(int16_t esquerda, int16_t direita);
 
 // Atualiza o hardware de áudio (gerencia o envio de dados via DMA para o chip)
 void som_atualizar(void);

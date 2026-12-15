@@ -14,6 +14,13 @@ Since this code operates at the bare-metal hardware level, any memory address er
 
 **Proceed at your own risk!**
 
+### What changed in the code (read this before flashing)
+
+- `gba_os.bin` is a **raw binary linked at placeholder addresses** (`ROM_BASE=0x08000000`, `RAM_BASE=0x03000000`, these are GBA addresses, **not** MT6739 addresses). It is **not** an Android boot image: `fastboot boot` / `fastboot flash` expect a `boot.img` / `recovery.img` with a valid header and the load addresses of the MT6739 bootloader. Packing it correctly is **not** done by this project and the procedure below has **not** been validated.
+- Change the link addresses with `make ROM_BASE=0x... RAM_BASE=0x... RAM_SIZE=0x... STACK_SIZE=0x...` (see `linker.ld`) once you have verified the real ones for your device.
+- The **default build does not touch any phone hardware** (screen, audio, keypad, SD/eMMC, power-off register). `make DRIVERS_TCL=1` enables those drivers, whose register addresses are hypothetical: only use it if you have verified them. The eMMC driver can **overwrite the phone's own partitions** if pointed at the wrong sectors.
+- The emulator core itself is tested on a PC with `make test`; none of that proves anything about the phone.
+
 ---
 
 ## Step 1: Unlock the TCL L5 Bootloader

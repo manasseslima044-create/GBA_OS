@@ -34,6 +34,11 @@ void som_adicionar_amostra(uint8_t canal_esquerdo, uint8_t canal_direito) {
     indice_escrita = (indice_escrita + 1) % AUDIO_BUFFER_SIZE;
 }
 
+void som_escrever_amostra_estereo(int16_t esquerda, int16_t direita) {
+    // 16 bits com sinal -> 8 bits sem sinal (centro em 128), formato do buffer de hardware
+    som_adicionar_amostra((uint8_t)((esquerda >> 8) + 128), (uint8_t)((direita >> 8) + 128));
+}
+
 void som_atualizar(void) {
     // O hardware de DMA da MediaTek lê o 'buffer_audio_hardware' automaticamente em segundo plano.
     // Aqui você pode monitorar o registrador REG_AFE_DL1_CUR para saber se o buffer está 

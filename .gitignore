@@ -1,0 +1,7 @@
+# Artefatos de build
+build/
+*.o
+*.d
+gba_os.elf
+gba_os.bin
+gba_os.map

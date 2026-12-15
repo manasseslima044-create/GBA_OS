@@ -1,12 +1,13 @@
 #include "gba_controles.h"
-#include "controles.h" // Seu driver físico do celular
+#include "controles.h" // Driver físico do celular
+#include "touch.h"     // Botões virtuais na tela
 
 uint16_t gba_controles_obter_estado(void) {
     // No GBA, se nenhum botão estiver pressionado, todos os bits ficam em 1 (0xFFFF)
-    uint16_t estado_gba = 0xFFFF; 
+    uint16_t estado_gba = 0xFFFF;
 
-    // Atualiza a leitura física do hardware do TCL L5
-    controles_atualizar();
+    // A leitura física dos botões (controles_atualizar) é feita UMA vez por frame
+    // em power_atualizar(). Chamá-la aqui também apagaria a detecção de clique.
 
     // Mapeamento lógico de teste:
     // Se o usuário apertar Volume Mais, simulamos o botão "A" do GBA
@@ -23,6 +24,9 @@ uint16_t gba_controles_obter_estado(void) {
     if (botao_pressionado(BOTAO_POWER)) {
         estado_gba &= ~GBA_BUTTON_START;
     }
+
+    // Botões virtuais da tela de toque (também usam 0 = pressionado)
+    estado_gba &= touch_atualizar_controles();
 
     return estado_gba;
 }

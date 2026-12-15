@@ -21,8 +21,14 @@ void controles_atualizar(void) {
     estado_anterior = estado_atual;
 
     // Leitura direta do registrador de hardware
-    // Volatile garante que o compilador não otimize a leitura da memória de I/O
+    // Volatile garante que o compilador não otimize a leitura da memória de I/O.
+    // O endereço acima é hipotético: sem DRIVERS_TCL (padrão) nada é lido e todos os
+    // botões ficam "soltos" (leitura 0xFFFFFFFF = nenhuma chave ativa, lógica active low).
+#ifdef GBA_OS_DRIVERS_TCL
     uint32_t leitura_hardware = *(volatile uint32_t*)KP_MEM_DATA;
+#else
+    uint32_t leitura_hardware = 0xFFFFFFFFu;
+#endif
 
     // Inverte a lógica se o hardware for "Active Low" (0 quando pressionado)
     // Geralmente, chaves físicas fecham curto com o GND, resultando em 0.

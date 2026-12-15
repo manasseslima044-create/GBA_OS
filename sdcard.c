@@ -4,6 +4,7 @@
    ========================================================================= */
 
 #include "sdcard.h"
+#include "cpu_memoria.h" // rom_do_jogo e sram_do_gba (definidos lá)
 #include <stdint.h>
 
 // Endereço base do controlador MSDC0/MSDC1 (SD/MMC) no processador MediaTek MT6739
@@ -12,8 +13,9 @@
 #define MSDC_RX_DATA           (MT6739_MSDC_BASE + 0x04)
 #define MSDC_STA               (MT6739_MSDC_BASE + 0x08) // Registrador de Status
 
-extern unsigned char rom_do_jogo[0x2000000];  
-extern unsigned char sram_do_gba[0x8000];     
+// NOTA: este driver ainda é um esqueleto. Ele não envia CMD17/CMD24 nem usa o número do
+// setor: apenas lê/escreve os registradores de dados. Precisa do protocolo SD/MMC real
+// (e dos endereços verificados do MSDC do MT6739) antes de funcionar em hardware.
 
 uint8_t sdcard_init(void) {
     volatile uint32_t* msdc_status = (volatile uint32_t*)MSDC_STA;
@@ -27,6 +29,7 @@ uint8_t sdcard_init(void) {
 
 uint8_t sdcard_ler_bloco(uint32_t numero_setor, uint8_t* buffer_destino) {
     volatile uint32_t* rx_reg = (volatile uint32_t*)MSDC_RX_DATA;
+    (void)numero_setor; // TODO: enviar o setor no argumento do CMD17
     // Envia o comando CMD17 (Read Single Block) com o endereço do setor
     // Transfere os 512 bytes do setor de hardware para o buffer
     for (int i = 0; i < 512; i++) {
@@ -37,6 +40,7 @@ uint8_t sdcard_ler_bloco(uint32_t numero_setor, uint8_t* buffer_destino) {
 
 uint8_t sdcard_escrever_bloco(uint32_t numero_setor, const uint8_t* buffer_origem) {
     volatile uint32_t* tx_reg = (volatile uint32_t*)MSDC_TX_DATA;
+    (void)numero_setor; // TODO: enviar o setor no argumento do CMD24
     // Envia o comando CMD24 (Write Single Block)
     // Despeja os 512 bytes da RAM para os blocos físicos do cartão MicroSD
     for (int i = 0; i < 512; i++) {

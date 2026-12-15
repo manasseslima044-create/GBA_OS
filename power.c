@@ -59,9 +59,14 @@ static void power_desligar_hardware(void) {
     #define MTK_POWEROFF_REG (MTK_PMU_BASE + 0x0008)
     
     // Escreve no registrador de desligamento
-    // O valor específico depende do datasheet do MT6739
+    // O valor específico depende do datasheet do MT6739.
+    // ATENÇÃO: o endereço acima NÃO foi verificado. Uma escrita num endereço errado pode
+    // corromper o hardware, então só é feita em builds com DRIVERS_TCL=1; no build padrão
+    // o sistema apenas fica parado esperando o usuário desligar o aparelho.
+#ifdef GBA_OS_DRIVERS_TCL
     volatile uint32_t* pmu_poweroff = (volatile uint32_t*)MTK_POWEROFF_REG;
     *pmu_poweroff = 0x00000001;  // Trigga o desligamento
+#endif
     
     // Se o hardware não responder ao comando acima, entra em loop infinito
     // (o watchdog do kernel Linux subjacente eventualmente resetará a placa)
