@@ -2,6 +2,8 @@
 
 <div align="center">
 
+<img src="assets/gbaos-logo.ico" alt="GBA_OS logo" width="64" height="64">
+
 ![Status](https://img.shields.io/badge/status-Active%20Development-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/platform-ARM%20Cortex--A53-orange.svg)
 
